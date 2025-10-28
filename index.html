@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Addxp — Portfólio Dev</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#071019;
+      --panel:#0d1117;
+      --accent:#00f0ff;
+      --muted:#9aa6b2;
+      --glass: rgba(255,255,255,0.03);
+      --neon: 0 0 30px rgba(0,240,255,0.08);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#041017 60%);
+      color:#e6eef6;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* Canvas matrix background */
+    #matrix-canvas{
+      position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;mix-blend-mode:screen;opacity:0.08;pointer-events:none
+    }
+
+    /* Header */
+    header{
+      position:fixed;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:18px 6%;backdrop-filter:blur(6px);background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);z-index:20;border-bottom:1px solid rgba(255,255,255,0.02)
+    }
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#042329,#002b33);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-family:'Fira Code', monospace;box-shadow:var(--neon)
+    }
+    nav{display:flex;gap:18px}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    nav a:hover{color:var(--accent)}
+
+    main{position:relative;z-index:10;padding-top:90px}
+    .container{width:1200px;max-width:92%;margin:40px auto}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 460px;gap:30px;align-items:center}
+    .intro{padding:28px;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel), rgba(255,255,255,0.01));box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    .intro h1{font-family:'Fira Code',monospace;color:var(--accent);margin:0 0 8px;font-size:28px}
+    .intro p{color:var(--muted);margin:8px 0 18px;line-height:1.5}
+
+    .cta{display:flex;gap:12px;align-items:center}
+    .btn{padding:10px 14px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer;font-weight:600}
+    .btn.primary{background:linear-gradient(90deg, rgba(0,240,255,0.08), rgba(0,200,255,0.04));border:1px solid rgba(0,240,255,0.12);color:var(--accent);box-shadow:0 6px 20px rgba(0,240,255,0.04)}
+
+    /* Mock terminal / code area */
+    .terminal{
+      background:#02040a;border-radius:12px;padding:18px;height:420px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,0.6)
+    }
+    .term-top{display:flex;align-items:center;gap:10px}
+    .dots{display:flex;gap:8px}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .dot.red{background:#ff5f57}
+    .dot.yellow{background:#ffbd2e}
+    .dot.green{background:#28c840}
+    .term-body{flex:1;overflow:auto;padding:6px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+    pre.code{font-family:'Fira Code',monospace;color:#cfeffc;font-size:13px;line-height:1.45;margin:0;white-space:pre-wrap}
+    .cursor{display:inline-block;width:8px;height:18px;background:var(--accent);vertical-align:middle;margin-left:4px;animation:blink 1s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* Skills + Projects */
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:24px;margin-top:22px}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .skills{display:flex;flex-wrap:wrap;gap:10px}
+    .skill-pill{background:rgba(255,255,255,0.02);padding:10px 12px;border-radius:8px;font-weight:600;color:var(--muted)}
+
+    .projects-list{display:flex;flex-direction:column;gap:12px}
+    .project-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.01), transparent);cursor:pointer;transition:transform .25s, box-shadow .25s}
+    .project-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(0,0,0,0.6)}
+    .proj-thumb{width:82px;height:64px;border-radius:8px;flex-shrink:0;background:linear-gradient(135deg,#032226,#001b2a);display:flex;align-items:center;justify-content:center;color:var(--accent);font-family:'Fira Code'}
+    .proj-meta h4{margin:0;color:var(--accent);font-size:15px}
+    .proj-meta p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    /* Code preview modal */
+    .code-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.9);width:900px;max-width:94%;max-height:80vh;background:#00121a;border-radius:12px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,0.7);z-index:100;opacity:0;pointer-events:none;transition:all .25s}
+    .code-modal.open{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .close{background:transparent;border:0;color:var(--muted);cursor:pointer}
+    .code-content{overflow:auto;max-height:62vh;padding:8px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+
+    /* Footer */
+    footer{margin:60px 0 120px;text-align:center;color:var(--muted)}
+
+    /* Responsive */
+    @media(max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      #matrix-canvas{opacity:0.06}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+  <header>
+    <div class="brand">
+      <div class="logo">AD</div>
+      <div>
+        <div style="font-weight:700;color:var(--accent);">Addxp</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Full Stack & Web Dev</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#about">Sobre</a>
+      <a href="#projects">Projetos</a>
+      <a href="#contact">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero">
+        <div class="intro panel">
+          <h1>&gt; Olá, eu sou Addxp</h1>
+          <p>Full Stack developer — especializado em criar aplicações web escaláveis e experiências com design e performance. Trabalho com <b>HTML</b>, <b>JavaScript</b>, <b>Python</b> e <b>C++</b>.</p>
+
+          <div class="cta">
+            <button class="btn" id="view-github">Ver GitHub</button>
+            <button class="btn" id="open-terminal">Abrir terminal</button>
+          </div>
+
+          <div style="margin-top:18px;color:var(--muted);font-size:13px">
+            <strong>Stack:</strong> HTML • CSS • JavaScript • Python • Flask • Node.js • Express • MySQL • C++ • Docker
+          </div>
+        </div>
+
+        <div class="terminal">
+          <div class="term-top"><div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div></div>
+          <div class="term-body" id="term-body">
+            <pre class="code" id="live-code"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div>
+          <div class="panel" id="about">
+            <h3 style="margin-top:0;color:var(--accent);font-family:'Fira Code'">Sobre mim</h3>
+            <p style="color:var(--muted)">Sou Addxp, desenvolvedor full-stack com foco em soluções web modernas. Gosto de construir ferramentas úteis e interfaces que comuniquem clareza e velocidade. Aqui estão algumas das minhas habilidades:</p>
+
+            <div style="margin-top:12px" class="skills">
+              <div class="skill-pill">HTML</div>
+              <div class="skill-pill">CSS</div>
+              <div class="skill-pill">JavaScript</div>
+              <div class="skill-pill">Python</div>
+              <div class="skill-pill">C++</div>
+              <div class="skill-pill">Node.js</div>
+              <div class="skill-pill">Flask</div>
+              <div class="skill-pill">MySQL</div>
+              <div class="skill-pill">Docker</div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px">
+            <h3 style="color:var(--accent);font-family:'Fira Code'">Projetos em destaque</h3>
+            <div class="projects-list" id="projects">
+
+              <div class="project-card" data-code="// Painel de Login - frontend sample\nfunction validate(){\n  const user = document.getElementById('u').value;\n  const pw = document.getElementById('p').value;\n  return user==='admin' && pw==='1234';\n}\nconsole.log('Login sample loaded');">
+                <div class="proj-thumb">Preview</div>
+                <div class="proj-meta">
+                  <h4>Painel de Login</h4>
+                  <p>Sistema de autenticação com design moderno + conexão MySQL (demo).</p>
+                </div>
+              </div>
+
+              <div class="project-card" data-code="# API Flask - exemplo\nfrom flask import Flask, jsonify\napp = Flask(__name__)\n@app.route('/api')\ndef api():\n  return jsonify({ 'status': 'ok' })\nif __name__ == '__main__':\n  app.run()">
+                <div class="proj-thumb">Preview</div>
+                <div class="proj-meta">
+                  <h4>API com Python</h4>
+                  <p>Endpoints RESTful com Flask para consumir dados dinâmicos no frontend.</p>
+                </div>
+              </div>
+
+              <div class="project-card" data-code="// Game Tools - C++ Module\n#include <iostream>\nint main(){\n  std::cout << \"Ferramenta de servidor iniciada\" << std::endl;\n}\n">
+                <div class="proj-thumb">Preview</div>
+                <div class="proj-meta">
+                  <h4>Ferramentas em C++</h4>
+                  <p>Módulos de alto desempenho para manipulação de dados e integração com jogos.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="panel">
+            <h3 style="color:var(--accent);font-family:'Fira Code'">Contato</h3>
+            <p style="color:var(--muted);font-size:14px">Email: <b style="color:#dff">acessoriaaddxp@gmail.com</b></p>
+            <p style="color:var(--muted);font-size:14px">GitHub: <a id="github-link" href="#" style="color:var(--accent)">https://github.com/Addxp</a></p>
+            <div style="margin-top:12px">
+              <button class="btn" id="copy-email">Copiar email</button>
+              <button class="btn primary" id="contact-me">Me contratar</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;height:220px">
+            <div style="font-family:'Fira Code';font-weight:700;color:var(--accent);font-size:18px">Skill Map</div>
+            <svg width="160" height="120" viewBox="0 0 160 120" aria-hidden>
+              <circle cx="80" cy="60" r="42" fill="rgba(0,240,255,0.03)" stroke="rgba(0,240,255,0.08)" />
+              <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Fira Code" font-size="12" fill="var(--muted)">Full Stack</text>
+            </svg>
+            <div style="font-size:12px;color:var(--muted)">HTML • JS • Python • C++</div>
+          </div>
+        </aside>
+      </section>
+
+      <div class="code-modal" id="code-modal" role="dialog" aria-hidden>
+        <div class="modal-head">
+          <div style="color:var(--accent);font-family:'Fira Code'">Preview de Código</div>
+          <button class="close" id="close-modal">Fechar ✕</button>
+        </div>
+        <div class="code-content"><pre class="code" id="modal-code"></pre></div>
+      </div>
+
+      <footer>
+        © 2025 Addxp — Portfólio
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    // Matrix-like background
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth;
+    let H = canvas.height = innerHeight;
+    const cols = Math.floor(W / 14);
+    const ypos = Array(cols).fill(0);
+
+    function matrixStep(){
+      ctx.fillStyle = 'rgba(2,7,12,0.15)';
+      ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = '13px Fira Code, monospace';
+      for(let i=0;i<ypos.length;i++){
+        const text = String.fromCharCode(33 + Math.random()*90);
+        const x = i*14;
+        ctx.fillText(text, x, ypos[i]);
+        if(ypos[i] > 100 + Math.random()*10000) ypos[i]=0; else ypos[i]+=14;
+      }
+    }
+    let matrixInterval = setInterval(matrixStep,60);
+    addEventListener('resize',()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight;});
+
+    // Terminal typing effect
+    const lines = [
+      "// Iniciando sessão de Addxp...",
+      "loading modules: html, css, js, python, c++",
+      "connect: github.com/Addxp",
+      "serve: http://localhost:3000",
+      "// Revisando projetos...",
+      "> Painel de Login (demo)",
+      "> API Flask (demo)",
+      "> Ferramentas em C++ (benchmark)",
+      "// Pronto. Digite 'help' para comandos.'"
+    ];
+
+    const live = document.getElementById('live-code');
+    let li = 0, ci = 0;
+    function typeLoop(){
+      if(li >= lines.length) return;
+      const line = lines[li];
+      live.innerHTML = lines.slice(0,li).map(l=>escapeHtml(l)).join('\n');
+      live.innerHTML += '\n' + escapeHtml(line.slice(0,ci));
+      live.innerHTML += '<span class="cursor"></span>';
+      ci++;
+      if(ci > line.length){
+        li++; ci=0; setTimeout(typeLoop,500);
+      } else setTimeout(typeLoop,40 + Math.random()*80);
+    }
+    function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+    setTimeout(typeLoop,600);
+
+    // Project cards -> open modal with code preview
+    const cards = document.querySelectorAll('.project-card');
+    const modal = document.getElementById('code-modal');
+    const modalCode = document.getElementById('modal-code');
+    const closeModal = document.getElementById('close-modal');
+    cards.forEach(card=>{
+      card.addEventListener('click',()=>{
+        modalCode.textContent = card.dataset.code || '// Sem preview disponível';
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden','false');
+      });
+    });
+    closeModal.addEventListener('click',()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true')});
+
+    // Buttons
+    document.getElementById('download-cv').addEventListener('click',()=>{
+      // placeholder: usuário substitui com link real
+      const link = document.createElement('a');
+      link.href = '#'; link.download = 'Addxp_CV.pdf'; document.body.appendChild(link); link.click(); link.remove();
+      alert('Substitua o link de download no código pelo caminho do seu currículo.');
+    });
+    document.getElementById('view-github').addEventListener('click',()=>{window.open('https://github.com/Addxp','_blank')});
+    document.getElementById('copy-email').addEventListener('click',async()=>{await navigator.clipboard.writeText('seuemail@exemplo.com'); alert('Email copiado!')});
+    document.getElementById('contact-me').addEventListener('click',()=>{window.location.href='mailto:seuemail@exemplo.com'});
+
+    // Terminal open button — scroll to term and re-run typing
+    document.getElementById('open-terminal').addEventListener('click',()=>{document.getElementById('term-body').scrollIntoView({behavior:'smooth'});});
+
+    // Accessibility: close modal with ESC
+    addEventListener('keydown',e=>{if(e.key==='Escape'){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}});
+
+    // small performance: stop matrix when tab inactive
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(matrixInterval)}else{matrixInterval=setInterval(matrixStep,60)}})
+  </script>
+</body>
+</html>
